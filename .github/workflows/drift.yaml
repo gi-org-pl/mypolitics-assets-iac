@@ -1,6 +1,5 @@
 name: drift
 
-# Every night: fails if someone changed the assets storage by hand.
 on:
   schedule:
     - cron: "37 3 * * *"

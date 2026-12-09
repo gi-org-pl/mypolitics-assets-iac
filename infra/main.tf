@@ -8,8 +8,6 @@ terraform {
     }
   }
 
-  # The bucket, the key and the KMS key below are created in gi-org-pl/aws-iac,
-  # which names state keys after the repository.
   backend "s3" {
     bucket       = "mypolitics-infra"
     key          = "mypolitics-assets/terraform.tfstate"
@@ -51,7 +49,6 @@ provider "aws" {
   }
 }
 
-# CloudFront accepts certificates only from us-east-1.
 provider "aws" {
   alias  = "us_east_1"
   region = "us-east-1"

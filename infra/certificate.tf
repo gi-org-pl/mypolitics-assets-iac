@@ -1,8 +1,3 @@
-# The certificate for var.domain_names. Its DNS validation records go into
-# gi-org-pl/cloudflare-iac, which manages every record of our zones; copy them
-# from `tofu output certificate_validation_records`. ACM keeps the same record
-# for a host name in this account, so a certificate that is replaced later, for
-# example when a host name is added, reuses the records that already exist.
 resource "aws_acm_certificate" "assets" {
   provider = aws.us_east_1
 
@@ -15,8 +10,6 @@ resource "aws_acm_certificate" "assets" {
   }
 }
 
-# Waits until ACM has seen the records. Only created once serve_custom_domains is
-# on, so that the first apply does not hang on records that do not exist yet.
 resource "aws_acm_certificate_validation" "assets" {
   count    = var.serve_custom_domains ? 1 : 0
   provider = aws.us_east_1

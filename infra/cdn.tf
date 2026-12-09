@@ -1,6 +1,3 @@
-# CloudFront serves the bucket read-only. It signs its requests to S3 with an
-# origin access control, so the bucket itself never has to be public.
-
 resource "aws_cloudfront_origin_access_control" "assets" {
   name                              = var.app_name
   description                       = "Lets CloudFront read the assets bucket"
@@ -9,8 +6,6 @@ resource "aws_cloudfront_origin_access_control" "assets" {
   signing_protocol                  = "sigv4"
 }
 
-# Caches by path only (no cookies, headers or query strings), honours the
-# objects' Cache-Control, and compresses with gzip and Brotli.
 data "aws_cloudfront_cache_policy" "caching_optimized" {
   name = "Managed-CachingOptimized"
 }
@@ -37,8 +32,6 @@ resource "aws_cloudfront_response_headers_policy" "assets" {
     }
   }
 
-  # override = false: an object uploaded with its own Cache-Control keeps it,
-  # for example "public, max-age=31536000, immutable" for content-hashed keys.
   custom_headers_config {
     items {
       header   = "Cache-Control"
@@ -64,9 +57,8 @@ resource "aws_cloudfront_distribution" "assets" {
   comment         = "Public assets of myPolitics and Sejmownik"
   is_ipv6_enabled = true
   http_version    = "http2and3"
-  # Edge locations in Europe and North America only, the cheapest class
-  price_class = "PriceClass_100"
-  aliases     = var.serve_custom_domains ? var.domain_names : []
+  price_class     = "PriceClass_100"
+  aliases         = var.serve_custom_domains ? var.domain_names : []
 
   origin {
     origin_id                = "assets-bucket"
@@ -94,7 +86,6 @@ resource "aws_cloudfront_distribution" "assets" {
     cloudfront_default_certificate = !var.serve_custom_domains
     acm_certificate_arn            = var.serve_custom_domains ? aws_acm_certificate_validation.assets[0].certificate_arn : null
     ssl_support_method             = var.serve_custom_domains ? "sni-only" : null
-    # CloudFront's own certificate always allows TLSv1; ours does not
     minimum_protocol_version = var.serve_custom_domains ? "TLSv1.2_2021" : "TLSv1"
   }
 }

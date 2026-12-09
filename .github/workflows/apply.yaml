@@ -5,7 +5,6 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# Never run two applies at once, and never cancel one halfway through.
 concurrency:
   group: apply
   cancel-in-progress: false
@@ -13,7 +12,6 @@ concurrency:
 jobs:
   apply:
     runs-on: ubuntu-24.04
-    # The apply role in aws-iac trusts only this environment, which only allows main.
     environment: aws
     permissions:
       contents: read

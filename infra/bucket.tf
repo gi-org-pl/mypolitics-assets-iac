@@ -1,12 +1,8 @@
-# The bucket is private. Visitors get objects only through CloudFront (cdn.tf),
-# and only the roles in var.uploaders can write.
-
 data "aws_caller_identity" "current" {}
 
 resource "aws_s3_bucket" "assets" {
   bucket = var.bucket_name
 
-  # The assets are the only copy of uploaded photos and logos.
   lifecycle {
     prevent_destroy = true
   }
@@ -15,7 +11,6 @@ resource "aws_s3_bucket" "assets" {
 resource "aws_s3_bucket_ownership_controls" "assets" {
   bucket = aws_s3_bucket.assets.id
 
-  # Turns ACLs off: access is decided by the bucket policy alone.
   rule {
     object_ownership = "BucketOwnerEnforced"
   }
@@ -51,7 +46,6 @@ resource "aws_s3_bucket_versioning" "assets" {
 resource "aws_s3_bucket_lifecycle_configuration" "assets" {
   bucket = aws_s3_bucket.assets.id
 
-  # Versioning has to be on before the rules about old versions mean anything.
   depends_on = [aws_s3_bucket_versioning.assets]
 
   rule {
@@ -102,8 +96,6 @@ data "aws_iam_policy_document" "assets" {
     }
   }
 
-  # Only GetObject, without ListBucket: a request for a missing key gets 403,
-  # and nobody can list the bucket through CloudFront.
   statement {
     sid       = "CloudFrontReadsObjects"
     actions   = ["s3:GetObject"]
@@ -162,6 +154,5 @@ resource "aws_s3_bucket_policy" "assets" {
   bucket = aws_s3_bucket.assets.id
   policy = data.aws_iam_policy_document.assets.json
 
-  # A policy is refused while the public access block is still being set up.
   depends_on = [aws_s3_bucket_public_access_block.assets]
 }
