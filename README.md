@@ -87,10 +87,11 @@ configuration.
 sejmownik-photos = {
   role_name = "sejmownik-github-assets"
   prefixes  = ["sejmownik/"]
+  actions   = ["put", "get", "list"]
 }
 ```
 
-The role may then put, read and delete objects under `sejmownik/`, and list that prefix. It needs no IAM policy of
+The role may then put and read objects under `sejmownik/` and list that prefix, and nothing else; `actions` takes `put`, `get`, `delete` and `list`. It needs no IAM policy of
 its own for this bucket. The role has to exist before the plan is applied: S3 refuses a policy that names a role it
 cannot find.
 
@@ -104,8 +105,8 @@ are public and are read without credentials. Replace it with a list of origins i
 ## Running OpenTofu locally
 
 ```bash
-aws sso login --profile full-production-access-905418349549
-export AWS_PROFILE=full-production-access-905418349549
+aws sso login --profile <your admin profile>
+export AWS_PROFILE=<your admin profile>
 cd infra
 tofu init
 tofu plan

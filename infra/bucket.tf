@@ -69,10 +69,18 @@ resource "aws_s3_bucket_lifecycle_configuration" "assets" {
 }
 
 locals {
+  object_actions = {
+    put    = "s3:PutObject"
+    get    = "s3:GetObject"
+    delete = "s3:DeleteObject"
+  }
+
   uploader_prefixes = {
     for name, uploader in var.uploaders : name => {
-      role_arn = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/${uploader.role_name}"
-      prefixes = uploader.prefixes
+      role_arn       = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/${uploader.role_name}"
+      prefixes       = uploader.prefixes
+      object_actions = [for action in uploader.actions : local.object_actions[action] if action != "list"]
+      can_list       = contains(uploader.actions, "list")
     }
   }
 }
@@ -114,11 +122,11 @@ data "aws_iam_policy_document" "assets" {
   }
 
   dynamic "statement" {
-    for_each = local.uploader_prefixes
+    for_each = { for name, uploader in local.uploader_prefixes : name => uploader if length(uploader.object_actions) > 0 }
 
     content {
       sid       = "UploaderObjects${replace(title(replace(statement.key, "/[^a-zA-Z0-9]+/", " ")), " ", "")}"
-      actions   = ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"]
+      actions   = statement.value.object_actions
       resources = [for prefix in statement.value.prefixes : "${aws_s3_bucket.assets.arn}/${prefix}*"]
 
       principals {
@@ -129,7 +137,7 @@ data "aws_iam_policy_document" "assets" {
   }
 
   dynamic "statement" {
-    for_each = local.uploader_prefixes
+    for_each = { for name, uploader in local.uploader_prefixes : name => uploader if uploader.can_list }
 
     content {
       sid       = "UploaderList${replace(title(replace(statement.key, "/[^a-zA-Z0-9]+/", " ")), " ", "")}"

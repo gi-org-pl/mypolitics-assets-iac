@@ -60,23 +60,31 @@ variable "noncurrent_version_retention_days" {
 variable "uploaders" {
   description = <<-EOT
     IAM roles of this AWS account that may write to the bucket, by a name of our choice.
-    Each role may put, read and delete objects only under its prefixes, which end with "/".
+    Each role may do only the listed actions ("put", "get", "delete", "list") and only under its prefixes, which end with "/".
     The roles themselves are created where their user is defined (aws-iac for GitHub workflows).
-    Example: { sejmownik-photos = { role_name = "sejmownik-github-assets", prefixes = ["sejmownik/"] } }
+    Example: { sejmownik-photos = { role_name = "sejmownik-github-assets", prefixes = ["sejmownik/"], actions = ["put", "get", "list"] } }
   EOT
   type = map(object({
     role_name = string
     prefixes  = list(string)
+    actions   = list(string)
   }))
   default = {}
 
   validation {
     condition = alltrue(flatten([
       for uploader in values(var.uploaders) : [
-        for prefix in uploader.prefixes : length(prefix) > 1 && endswith(prefix, "/") && !startswith(prefix, "/")
+        for prefix in uploader.prefixes : can(regex("^([a-z0-9][a-z0-9-]*/)+$", prefix))
       ]
     ]))
-    error_message = "Every prefix must be non-empty, must not start with \"/\" and must end with \"/\", for example \"sejmownik/\"."
+    error_message = "Every prefix must be plain lowercase path segments of letters, digits and \"-\", each ending with \"/\", with no wildcards, for example \"sejmownik/\" or \"mypolitics/logos/\"."
+  }
+
+  validation {
+    condition = alltrue([
+      for uploader in values(var.uploaders) : length(uploader.actions) > 0 && alltrue([for action in uploader.actions : contains(["put", "get", "delete", "list"], action)])
+    ])
+    error_message = "Every uploader needs at least one action, each one of \"put\", \"get\", \"delete\" or \"list\"."
   }
 
   validation {

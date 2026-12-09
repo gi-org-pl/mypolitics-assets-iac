@@ -45,6 +45,11 @@ resource "aws_cloudfront_response_headers_policy" "assets" {
       override = true
     }
 
+    content_security_policy {
+      content_security_policy = "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox"
+      override                = true
+    }
+
     strict_transport_security {
       access_control_max_age_sec = 31536000
       override                   = true
