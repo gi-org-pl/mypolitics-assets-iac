@@ -24,4 +24,4 @@ jobs:
         with:
           command: apply
           backend-config: ''
-          aws-role-arn: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/mypolitics-assets-iac-github-apply
+          aws-role-arn: arn:aws:iam::905418349549:role/mypolitics-assets-iac-github-apply
