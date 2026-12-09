@@ -86,6 +86,6 @@ resource "aws_cloudfront_distribution" "assets" {
     cloudfront_default_certificate = !var.serve_custom_domains
     acm_certificate_arn            = var.serve_custom_domains ? aws_acm_certificate_validation.assets[0].certificate_arn : null
     ssl_support_method             = var.serve_custom_domains ? "sni-only" : null
-    minimum_protocol_version = var.serve_custom_domains ? "TLSv1.2_2021" : "TLSv1"
+    minimum_protocol_version       = var.serve_custom_domains ? "TLSv1.2_2021" : "TLSv1"
   }
 }
