@@ -16,7 +16,7 @@ candidates and politicians, party logos - served at `assets.mypolitics.pl` and `
 
 Not managed here:
 
-- **The state bucket, the state key and the workflow roles.** The state is `s3://mypolitics-infra/mypolitics-assets/terraform.tfstate`, encrypted with the KMS key `alias/mypolitics-assets-state-key`. The roles `mypolitics-assets-github-plan` and `mypolitics-assets-github-apply` are assumed through GitHub OIDC. All of them are in [aws-iac](https://github.com/gi-org-pl/aws-iac).
+- **The state bucket, the state key and the workflow roles.** The state is `s3://mypolitics-infra/mypolitics-assets/terraform.tfstate`, encrypted with the KMS key `alias/mypolitics-assets-iac-state-key`. The roles `mypolitics-assets-iac-github-plan` and `mypolitics-assets-iac-github-apply` are assumed through GitHub OIDC. All of them are in [aws-iac](https://github.com/gi-org-pl/aws-iac).
 - **DNS.** The records of `mypolitics.pl` are in [cloudflare-iac](https://github.com/gi-org-pl/cloudflare-iac): the CNAME of each host name to the distribution (`tofu output distribution_domain_name`) and the certificate's validation records (`tofu output certificate_validation_records`, DNS only).
 - **The uploaders' roles.** A role that uploads is created where its user is defined - in aws-iac for a GitHub workflow - and listed in `uploaders` here.
 - **The objects.** Nothing here uploads, renames or deletes assets.
@@ -47,10 +47,10 @@ CloudFront caches by path and ignores query strings, cookies and headers. An obj
 
 ## How changes are applied
 
-1. Open a pull request. The `plan` workflow plans it with the read-only role `mypolitics-assets-github-plan` and
+1. Open a pull request. The `plan` workflow plans it with the read-only role `mypolitics-assets-iac-github-plan` and
    comments the plan. A pull request cannot be merged without a passing plan.
 2. Merge it. The `apply` workflow applies the same plan from the `aws` environment, which allows only `main`, with
-   `mypolitics-assets-github-apply`.
+   `mypolitics-assets-iac-github-apply`.
 3. Every night the `drift` workflow fails if someone changed the resources by hand.
 
 Neither role can change IAM, the state bucket or the state key. The configuration creates no IAM resources: write
@@ -58,13 +58,13 @@ access is granted by the bucket policy.
 
 ## First setup
 
-1. In aws-iac: the state key `alias/mypolitics-assets-state-key`, and the roles `mypolitics-assets-github-plan`
+1. In aws-iac: the state key `alias/mypolitics-assets-iac-state-key`, and the roles `mypolitics-assets-iac-github-plan`
    (pull requests and drift; reads the resources below and the state, writes the state lock) and
-   `mypolitics-assets-github-apply` (the `aws` environment; manages the S3 bucket `mypolitics-assets`, its
+   `mypolitics-assets-iac-github-apply` (the `aws` environment; manages the S3 bucket `mypolitics-assets`, its
    CloudFront distribution, origin access control and response headers policy, and ACM certificates in
    `us-east-1`), both limited to `repo:gi-org-pl/mypolitics-assets-iac`.
-2. In this repository's settings: the Actions variable `AWS_ACCOUNT_ID`, which the workflows build the role ARNs
-   from.
+2. The Actions variable `AWS_ACCOUNT_ID`, which the workflows build the role ARNs from. It is an organization
+   variable, managed in [github-iac](https://github.com/gi-org-pl/github-iac) (`config/organization.yaml`).
 3. Merge the first pull request. It creates the bucket, the distribution and the certificate, which waits for
    validation. The assets are already served at `https://<distribution_domain_name>/<key>`.
 4. In cloudflare-iac: the records from `tofu output certificate_validation_records` (DNS only), and CNAMEs of

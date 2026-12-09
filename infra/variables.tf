@@ -5,7 +5,7 @@ variable "aws_region" {
 }
 
 variable "app_name" {
-  description = "Prefix of the resource names, and of the state key alias in aws-iac"
+  description = "Name of the CloudFront origin access control and response headers policy"
   type        = string
   default     = "mypolitics-assets"
 }

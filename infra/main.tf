@@ -8,7 +8,8 @@ terraform {
     }
   }
 
-  # The bucket, the key and the KMS key below are created in gi-org-pl/aws-iac.
+  # The bucket, the key and the KMS key below are created in gi-org-pl/aws-iac,
+  # which names state keys after the repository.
   backend "s3" {
     bucket       = "mypolitics-infra"
     key          = "mypolitics-assets/terraform.tfstate"
@@ -18,7 +19,7 @@ terraform {
 
   encryption {
     key_provider "aws_kms" "state" {
-      kms_key_id = "alias/${var.app_name}-state-key"
+      kms_key_id = "alias/mypolitics-assets-iac-state-key"
       region     = var.aws_region
       key_spec   = "AES_256"
     }

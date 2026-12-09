@@ -23,4 +23,4 @@ jobs:
         with:
           command: plan
           backend-config: ''
-          aws-role-arn: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/mypolitics-assets-github-plan
+          aws-role-arn: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/mypolitics-assets-iac-github-plan
