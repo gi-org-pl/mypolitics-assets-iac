@@ -36,7 +36,7 @@ variable "domain_names" {
 variable "serve_custom_domains" {
   description = "Whether CloudFront answers on domain_names. Turn it on once the certificate's validation records are in cloudflare-iac (see the README); until then the assets are served only on the distribution's own *.cloudfront.net name"
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "cors_allowed_origins" {
