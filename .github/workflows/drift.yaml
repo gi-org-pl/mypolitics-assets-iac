@@ -1,0 +1,21 @@
+name: drift
+
+# Every night: fails if someone changed the assets storage by hand.
+on:
+  schedule:
+    - cron: "37 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  drift:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check the assets storage for drift
+        uses: gi-org-pl/run-tofu-action@d3c22e583bdab07c991a747c0289527106cea429 # v1.0.3
+        with:
+          command: drift
+          backend-config: ''
+          aws-role-arn: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/mypolitics-assets-github-plan
