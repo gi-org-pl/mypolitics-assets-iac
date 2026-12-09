@@ -1,0 +1,25 @@
+name: apply
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: apply
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-24.04
+    environment: aws
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Apply changes to the assets storage
+        uses: gi-org-pl/run-tofu-action@d3c22e583bdab07c991a747c0289527106cea429 # v1.0.3
+        with:
+          command: apply
+          backend-config: ''
+          aws-role-arn: arn:aws:iam::905418349549:role/mypolitics-assets-iac-github-apply

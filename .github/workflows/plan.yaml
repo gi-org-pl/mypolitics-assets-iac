@@ -1,0 +1,24 @@
+name: plan
+
+on:
+  pull_request:
+
+concurrency:
+  group: plan-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    steps:
+      - name: Plan changes to the assets storage
+        uses: gi-org-pl/run-tofu-action@d3c22e583bdab07c991a747c0289527106cea429 # v1.0.3
+        with:
+          command: plan
+          backend-config: ''
+          aws-role-arn: arn:aws:iam::905418349549:role/mypolitics-assets-iac-github-plan
