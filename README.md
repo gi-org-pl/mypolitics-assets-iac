@@ -63,8 +63,10 @@ access is granted by the bucket policy.
    `mypolitics-assets-iac-github-apply` (the `aws` environment; manages the S3 bucket `mypolitics-assets`, its
    CloudFront distribution, origin access control and response headers policy, and ACM certificates in
    `us-east-1`), both limited to `repo:gi-org-pl/mypolitics-assets-iac`.
-2. The Actions variable `AWS_ACCOUNT_ID`, which the workflows build the role ARNs from. It is an organization
-   variable, managed in [github-iac](https://github.com/gi-org-pl/github-iac) (`config/organization.yaml`).
+2. The repository Actions variable `AWS_ACCOUNT_ID` (Settings, Secrets and variables, Actions, Variables), which
+   the workflows build the role ARNs from. An admin sets it by hand: github-iac does not manage repository
+   variables, and the organization keeps no organization-wide variables for this. It is a repository variable,
+   not one of the `aws` environment, because the `plan` and `drift` jobs run without an environment.
 3. Merge the first pull request. It creates the bucket, the distribution and the certificate, which waits for
    validation. The assets are already served at `https://<distribution_domain_name>/<key>`.
 4. In cloudflare-iac: the records from `tofu output certificate_validation_records` (DNS only), and CNAMEs of
