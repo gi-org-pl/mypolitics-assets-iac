@@ -69,7 +69,13 @@ variable "uploaders" {
     prefixes  = list(string)
     actions   = list(string)
   }))
-  default = {}
+  default = {
+    asset-library = {
+      role_name = "mypolitics-asset-library-github-upload"
+      prefixes  = ["assets/library/"]
+      actions   = ["put", "get", "list"]
+    }
+  }
 
   validation {
     condition = alltrue(flatten([
