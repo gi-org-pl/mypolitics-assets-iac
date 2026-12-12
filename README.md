@@ -23,17 +23,43 @@ Not managed here:
 
 ## Layout of the bucket
 
-Every product has its own top-level prefix, and everything under it is up to that product:
-
 ```text
-mypolitics/...    quiz logos, party and candidate pictures of myPolitics
-sejmownik/...     photos of MPs and parties of Sejmownik
+assets/library/<id>.<hash>.<ext>      shared assets: party logos, photos of politicians, flags, symbols
+assets/library/manifest/...           the list of the shared assets, one JSON file per kind and an index
+assets/user/...                       reserved for files uploaded by users; nothing is written there yet
+mypolitics/...                        files of myPolitics only, such as the education materials in mypolitics/edu/
+sejmownik/...                         files of Sejmownik only
+mypolitics-3/, mypolitics2/, icons/   the old quiz images, read-only
 ```
 
-A new product gets a new prefix and an uploader for it; nothing else changes. The one exception are the old quiz
-images copied from DigitalOcean (see [Moving the old assets](#moving-the-old-assets)): they keep their original
-keys, outside these prefixes, so that their existing addresses stay valid. An object is public at
-`https://assets.mypolitics.pl/<key>` as soon as it is uploaded, so the bucket holds only what may be public.
+An object is public at `https://assets.mypolitics.pl/<key>` as soon as it is uploaded, so the bucket holds only
+what may be public.
+
+**Shared assets.** An asset that more than one quiz or both apps may use - a party logo, a photo of a politician -
+goes into `assets/library/`, not under a product. The library is flat:
+
+- `<id>` is lowercase words joined with `-`, and its first word is the kind: `party-pis-logo`,
+  `person-jan-kowalski`, `flag-pl`. A new kind needs no new prefix.
+- `<hash>` is the first 8 hexadecimal characters of the SHA-256 of the file. A file is never overwritten: a changed
+  logo is a new file under a new key, and the quizzes that use the old one keep showing it.
+- Files are uploaded with `Cache-Control: public, max-age=31536000, immutable`, and with `If-None-Match: *`, so an
+  existing key is never replaced. Only the manifest is overwritten, with `Cache-Control: public, max-age=300`.
+- Every asset has an entry in the manifest with its file, MIME type, width and height, name,
+  source, author and licence.
+
+The library is maintained in [mypolitics-asset-library](https://github.com/gi-org-pl/mypolitics-asset-library): its
+workflows upload the files and publish the manifest with the role `mypolitics-asset-library-github-upload`, which
+may put, get and list under `assets/library/` and cannot delete. Nothing else writes there.
+
+**Files of users.** `assets/user/` is kept free for uploads by users, which will get their own uploader when they
+exist.
+
+**Product prefixes.** Files that belong to one product only and are not shared assets stay under the product's
+own prefix, and everything under it is up to that product. A new product gets a new prefix and an uploader for it.
+
+**Old quiz images.** The images copied from DigitalOcean (see [Moving the old assets](#moving-the-old-assets)) keep
+their original keys, so that their existing addresses stay valid. No uploader may write them; a picture that is
+needed again goes into the library under a new key.
 
 ## Caching
 
