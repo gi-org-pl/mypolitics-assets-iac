@@ -17,7 +17,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Plan changes to the assets storage
-        uses: gi-org-pl/run-tofu-action@d3c22e583bdab07c991a747c0289527106cea429 # v1.0.3
+        uses: gi-org-pl/run-tofu-action@7d79afdae606abdea9be9c4c286a65c57926f7df # v1.0.5
         with:
           command: plan
           backend-config: ''
